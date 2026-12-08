@@ -1,0 +1,32 @@
+知研｜自主研究工作台
+Zhiyan Research Studio
+======================================
+
+快速启动 Quick Start
+
+1. 安装依赖 Install dependencies
+   npm ci
+
+2. 构建页面 Build the web UI
+   npm run build
+
+3. 配置网页搜索（PowerShell）Configure web search
+   $env:TAVILY_API_KEY = "your-tavily-api-key"
+
+4. 启动服务 Start the server
+   npm start
+
+5. 打开页面 Open a page
+   项目管理 Project dashboard: http://localhost:8080/
+   对话研究 Chat:              http://localhost:8080/chat.html
+
+默认模型服务使用 LM Studio，地址为 http://localhost:1234。
+Start the local model server in LM Studio before starting research.
+
+使用 OpenRouter 时，启动前设置 OPENROUTER_API_KEY，随后在页面设置中选择 OpenRouter。
+For OpenRouter, set OPENROUTER_API_KEY before startup and choose it in Settings.
+
+运行自动化测试 Run tests:
+   npm test
+
+详细说明 See README.md for setup, configuration, architecture, and project limits.

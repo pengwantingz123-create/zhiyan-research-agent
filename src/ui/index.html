@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知研｜自主研究工作台</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-lockup">
+                    <a class="brand-home" href="/" aria-label="知研首页">
+                        <span class="brand-mark" aria-hidden="true">
+                            <svg viewBox="0 0 48 48" focusable="false">
+                                <defs><linearGradient id="brand-gradient" x1="5" y1="3" x2="43" y2="45" gradientUnits="userSpaceOnUse"><stop stop-color="#5478F2"/><stop offset="1" stop-color="#18B79D"/></linearGradient></defs>
+                                <rect x="1" y="1" width="46" height="46" rx="15" fill="url(#brand-gradient)"/>
+                                <path d="M13 32V16.5L24 27l11-10.5V32" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="24" cy="13" r="2.2" fill="#D9FFF4"/>
+                            </svg>
+                        </span>
+                        <span class="brand-copy">
+                            <strong>知研</strong>
+                            <small>AI RESEARCH STUDIO</small>
+                        </span>
+                    </a>
+                    <span class="status-indicator" id="connection-status" aria-label="服务器连接状态"></span>
+                </div>
+                <div class="header-controls">
+                    <a href="chat.html" class="btn btn-secondary chat-nav-link">对话研究 <span>CHAT</span></a>
+                    <button id="settings-btn" class="btn btn-secondary">设置 <span>SETTINGS</span></button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                <section class="hero-panel" aria-labelledby="hero-title">
+                    <div class="hero-copy">
+                        <p class="hero-eyebrow"><span></span> 自主研究工作台 <b>AUTONOMOUS RESEARCH</b></p>
+                        <h2 id="hero-title">把复杂问题，<br>拆解成有来源的答案</h2>
+                        <p class="hero-description">从目标拆解、网页检索到证据整理与报告交付，知研帮你把多步骤研究串成清晰、可追溯的流程。</p>
+                        <div class="hero-capabilities" aria-label="核心能力">
+                            <span>任务规划 <b>Planning</b></span>
+                            <span>网页检索 <b>Web Search</b></span>
+                            <span>来源追溯 <b>Sources</b></span>
+                        </div>
+                        <a class="hero-cta" href="#research-goal">开始一项研究 <span aria-hidden="true">↓</span></a>
+                    </div>
+                    <div class="hero-visual" aria-hidden="true">
+                        <div class="orbit orbit-outer"></div>
+                        <div class="orbit orbit-inner"></div>
+                        <span class="orbit-node node-one"></span>
+                        <span class="orbit-node node-two"></span>
+                        <span class="orbit-node node-three"></span>
+                        <div class="research-preview-card">
+                            <div class="preview-card-top"><span class="preview-status-dot"></span> RESEARCH FLOW <span class="preview-number">01 / 04</span></div>
+                            <div class="preview-card-title">从问题到研究报告</div>
+                            <div class="preview-step"><span class="step-number done">01</span><span>明确研究目标</span><i>✓</i></div>
+                            <div class="preview-step"><span class="step-number current">02</span><span>检索并整理来源</span><i>•••</i></div>
+                            <div class="preview-step muted"><span class="step-number">03</span><span>综合证据与结论</span><i>—</i></div>
+                        </div>
+                        <div class="source-float-card"><span>↗</span> 来源可追溯</div>
+                    </div>
+                </section>
+
+                <!-- Agent Status Card -->
+                <section class="card status-card">
+                    <div class="section-heading">
+                        <div><p class="section-kicker">LIVE OVERVIEW</p><h2>运行概览 <span>Overview</span></h2></div>
+                        <span class="live-badge"><i></i> 实时状态</span>
+                    </div>
+                    <div id="agent-status" class="status-info">
+                        <div class="status-grid">
+                            <div class="status-item">
+                                <span class="label">状态 Status：</span>
+                                <span id="agent-status-text" class="value">连接中 Connecting...</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">进行中的项目 Active Projects：</span>
+                                <span id="active-projects" class="value">0</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">已完成 Completed：</span>
+                                <span id="completed-projects" class="value">0</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">模型服务 LLM Provider：</span>
+                                <span id="llm-provider" class="value">-</span>
+                            </div>
+                        </div>
+                        <div id="metrics" class="metrics-grid">
+                            <div class="metric-item">
+                                <span class="metric-label">已完成任务 Tasks Completed</span>
+                                <span id="tasks-completed" class="metric-value">0</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">失败任务 Tasks Failed</span>
+                                <span id="tasks-failed" class="metric-value">0</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">运行时间 Uptime</span>
+                                <span id="uptime" class="metric-value">0m</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- New Research Form -->
+                <section class="card research-form-card" id="new-research">
+                    <div class="section-heading research-heading">
+                        <div><p class="section-kicker">START WITH A QUESTION</p><h2>新建研究 <span>New Research</span></h2></div>
+                        <p class="section-note">描述你想了解的问题，知研会为你生成研究计划。</p>
+                    </div>
+                    <form id="research-form">
+                        <div class="form-group">
+                            <label for="research-goal">你想研究什么？ <span>RESEARCH QUESTION</span></label>
+                            <textarea 
+                                id="research-goal" 
+                                name="goal" 
+                                placeholder="输入研究目标，例如：RAG 的检索、增强和生成流程 / Enter a research goal"
+                                rows="4"
+                                required
+                            ></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="research-options">交付偏好 <span>OUTPUT PREFERENCES</span></label>
+                            <div class="options-grid">
+                                <div class="option-item">
+                                    <input type="checkbox" id="include-detailed" name="includeDetailed" checked>
+                                    <label for="include-detailed">包含详细分析 <small>Detailed analysis</small></label>
+                                </div>
+                                <div class="option-item">
+                                    <input type="checkbox" id="generate-report" name="generateReport" checked>
+                                    <label for="generate-report">生成完整报告 <small>Research report</small></label>
+                                </div>
+                                <div class="option-item">
+                                    <select id="report-format" name="reportFormat">
+                                        <option value="markdown">Markdown</option>
+                            <option value="text">纯文本 Plain Text</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="start-research-btn">
+                            开始研究 <span>START RESEARCH</span>
+                        </button>
+                    </form>
+                </section>
+
+                <!-- Projects List -->
+                <section class="card projects-card">
+                    <div class="card-header">
+                        <div><p class="section-kicker">YOUR RESEARCH HISTORY</p><h2>研究项目 <span>Projects</span></h2></div>
+                        <div class="filter-tabs">
+                            <button class="tab active" data-filter="active">进行中 Active (0)</button>
+                            <button class="tab" data-filter="completed">已完成 Completed (0)</button>
+                            <button class="tab" data-filter="all">全部 All (0)</button>
+                        </div>
+                    </div>
+                    <div id="projects-list" class="projects-list">
+                        <div class="empty-state">
+                            <p>还没有项目，请先开始一次研究。 No projects yet.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Project Details Modal -->
+                <div id="project-modal" class="modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 id="modal-project-title">项目详情 Project Details</h3>
+                            <button class="close-btn" onclick="closeProjectModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="modal-project-content">
+                                <!-- Project details will be loaded here -->
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <div id="modal-actions">
+                                <!-- Actions will be added dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Modal -->
+                <div id="settings-modal" class="modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>设置 Settings</h3>
+                            <button class="close-btn" onclick="closeSettingsModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="settings-form">
+                                <div class="form-group">
+                                    <label for="llm-provider-select">模型服务 LLM Provider</label>
+                                    <select id="llm-provider-select">
+                                        <option value="lmstudio">LM Studio</option>
+                                        <option value="openrouter">OpenRouter</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="lm-studio-url">LM Studio 地址 URL</label>
+                                    <input 
+                                        type="url" 
+                                        id="lm-studio-url" 
+                                        value="http://localhost:1234"
+                                        placeholder="http://localhost:1234"
+                                    >
+                                </div>
+                                <div class="form-group">
+                                    <label for="openrouter-api-key">OpenRouter API 密钥 API Key</label>
+                                    <input 
+                                        type="password" 
+                                        id="openrouter-api-key" 
+                                        placeholder="your-api-key-here"
+                                    >
+                                </div>
+                                <div class="form-group">
+                                    <label for="max-concurrent-tasks">最大并行任务数 Max Concurrent Tasks</label>
+                                    <input 
+                                        type="number" 
+                                        id="max-concurrent-tasks" 
+                                        min="1" 
+                                        max="10" 
+                                        value="3"
+                                    >
+                                </div>
+                                <div class="form-group">
+                                    <label>
+                                        <input type="checkbox" id="auto-cleanup" checked>
+                                        启用自动清理 Enable automatic cleanup
+                                    </label>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" onclick="closeSettingsModal()">取消 Cancel</button>
+                            <button class="btn btn-primary" onclick="saveSettings()">保存设置 Save Settings</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Toast Notifications -->
+                <div id="toast-container" class="toast-container"></div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
