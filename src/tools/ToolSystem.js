@@ -841,10 +841,104 @@ export class ToolSystem {
           windowsHide: true,
           maxBuffer: 10 * 1024 * 1024
         }));
+
       } catch (error) {
-        if (error.code !== 1) throw error;
-        stdout = error.stdout || '';
+        if (error.code === 1) {
+          stdout = error.stdout || '';
+        } else if (error.code === 'ENOENT') {
+          // Native Node.js fallback when ripgrep is unavailable.
+          const fallbackResults = [];
+          const searchValue = caseSensitive
+            ? searchTerm
+            : searchTerm.toLowerCase();
+
+          const globRegex = new RegExp(
+            '^' + filePattern
+              .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+              .replace(/\*/g, '.*')
+              .replace(/\?/g, '.') + '$',
+            'i'
+          );
+
+          const walkDirectory = async (currentDirectory) => {
+            const entries = await readdir(currentDirectory, {
+              withFileTypes: true
+            });
+
+            for (const entry of entries) {
+              const entryPath = join(currentDirectory, entry.name);
+
+              if (entry.isDirectory()) {
+                await walkDirectory(entryPath);
+                continue;
+              }
+
+              if (!entry.isFile() || !globRegex.test(entry.name)) {
+                continue;
+              }
+
+              try {
+                const fileStats = await stat(entryPath);
+                if (
+                  this.config.maxFileSize &&
+                  fileStats.size > this.config.maxFileSize
+                ) {
+                  continue;
+                }
+
+                const content = await readFile(entryPath, 'utf8');
+
+                // Skip binary files.
+                if (content.includes('\0')) continue;
+
+                const fileLines = content.split(/\r?\n/);
+                const matchedLines = [];
+
+                for (let index = 0; index < fileLines.length; index++) {
+                  const lineContent = fileLines[index];
+                  const lineValue = caseSensitive
+                    ? lineContent
+                    : lineContent.toLowerCase();
+
+                  if (lineValue.includes(searchValue)) {
+                    matchedLines.push({
+                      file: entryPath,
+                      line: index + 1,
+                      content: lineContent,
+                      match: searchTerm
+                    });
+                  }
+                }
+
+                if (includeContent) {
+                  fallbackResults.push(...matchedLines);
+                } else if (matchedLines.length > 0) {
+                  fallbackResults.push({
+                    file: entryPath,
+                    match: searchTerm
+                  });
+                }
+              } catch (fileError) {
+                // Ignore unreadable files and continue searching.
+                continue;
+              }
+            }
+          };
+
+          await walkDirectory(safeDirectory);
+
+          return {
+            success: true,
+            results: fallbackResults,
+            count: fallbackResults.length,
+            searchTerm,
+            directory: safeDirectory
+          };
+        } else {
+          throw error;
+        }
       }
+
 
       const lines = stdout.split('\n').filter(line => line.trim());
       const results = [];
